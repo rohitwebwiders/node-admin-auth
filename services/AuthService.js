@@ -1,6 +1,9 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const AdminRepository = require('../repositories/AdminRepository');
+const PasswordResetRepository = require('../repositories/PasswordResetRepository');
+const crypto = require('crypto');
+const MailService = require('../services/MailService');
 
 class AuthService {
 
@@ -11,7 +14,7 @@ class AuthService {
         if (!admin) {
             throw new Error('Invalid credentials');
         }
-        
+
         const isPasswordValid = await bcrypt.compare(
             password,
             admin.password
@@ -63,6 +66,28 @@ class AuthService {
         }
         const encryptedPassword = await bcrypt.hash(newPassword, 10);
         await AdminRepository.updateProfile(admin.id, name, email, encryptedPassword);
+    }
+
+    async forgotPassword(email) {
+        const admin = await AdminRepository.findByEmail(email);
+        if (!admin) {
+            throw new Error('No account found with this email');
+        } else {
+            const token = crypto.randomBytes(256).toString('hex');
+            const expiresAt = new Date(
+                Date.now() + 60 * 60 * 1000 // 1 hour
+            );
+
+            await PasswordResetRepository.create({
+                token: token,
+                expires_at: expiresAt,
+                admin_id: admin.id,
+                created_at: new Date(),
+                updated_at: new Date()
+            });
+            const resetLink = `${process.env.FRONTEND_URL}/reset-password/${token}`;
+            await MailService.sendPasswordResetEmail(email, admin.name, resetLink);
+        }
     }
 
 }

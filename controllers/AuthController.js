@@ -71,6 +71,21 @@ class AuthController {
             });
         }
     }
+    async forgotPassword(req, res) {
+        try {
+            const { email } = req.body;
+            const response = await AuthService.forgotPassword(email);
+            return res.json({
+                success: true,
+                message: 'Password reset link sent successfully',
+            });
+        } catch (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+    }
 
 }
 
