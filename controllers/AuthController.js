@@ -86,6 +86,29 @@ class AuthController {
             });
         }
     }
+    async resetPassword(req, res) {
+        try {
+            const errors = validationResult(req);
+            if (!errors.isEmpty()) {
+                return res.status(422).json({
+                    success: false,
+                    errors: errors.array()
+                });
+            }
+            const { token, password } = req.body;
+            const response = await AuthService.resetPassword(token, password);
+            return res.json({
+                success: true,
+                message: 'Password have been reset successfully'
+            })
+        } catch (error) {
+            console.log(error);
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+    }
 
 }
 

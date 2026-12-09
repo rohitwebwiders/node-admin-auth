@@ -49,3 +49,25 @@ exports.forgotPasswordValidation = [
         .isEmail()
         .withMessage('Invalid email')
 ]
+
+exports.resetPasswordValidation = [
+    body('token')
+        .notEmpty()
+        .withMessage("Token is required"),
+
+    body('password')
+        .notEmpty()
+        .withMessage("Password is required"),
+    body('confirmNewPassword')
+        .notEmpty()
+        .withMessage("Confirm password is required")
+        .isLength({ min: 6, max: 50 })
+        .withMessage('Password must be between 6 and 50 characters')
+        .custom((value, { req }) => {
+            if (value !== req.body.password) {
+                throw new Error('Confirm password and password do not match')
+            }
+            return true;
+        })
+
+]

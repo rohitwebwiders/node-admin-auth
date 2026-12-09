@@ -15,10 +15,13 @@ class PasswordResetRepository {
         return await PasswordReset.update({
             used_at: new Date()
         }, {
-            where: { id }
+            where: { id: id }
         });
     }
 
+    async findByWhere(where = {}) {
+        return PasswordReset.findOne({ where });
+    }
 }
 
 module.exports = new PasswordResetRepository();

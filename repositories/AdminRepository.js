@@ -23,7 +23,9 @@ class AdminRepository {
             where: { id }
         });
     }
-
+    async updateAdminByWhere(where = {}, adminData) {
+        return await Admin.update(adminData, { where });
+    }
 }
 
 module.exports = new AdminRepository();

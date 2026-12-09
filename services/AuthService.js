@@ -86,8 +86,29 @@ class AuthService {
                 updated_at: new Date()
             });
             const resetLink = `${process.env.FRONTEND_URL}/reset-password/${token}`;
+            console.log(`Reset Link:  ${resetLink} `);
             await MailService.sendPasswordResetEmail(email, admin.name, resetLink);
         }
+    }
+
+    async resetPassword(token, password) {
+        if (!token || !password) {
+            throw new Error('Token and new password are required');
+        }
+        console.log(`token ${token}`);
+        const tokenExist = await PasswordResetRepository.findByWhere({ token });
+        if (!tokenExist) {
+            throw new Error('Token does not exist or expired. Please send forget again');
+        }
+        if (tokenExist.used_at != null) {
+            throw new Error('Token is already used');
+        }
+        const encryptedPassword = await bcrypt.hash(password, 10);
+        console.log(`encrypted password ${encryptedPassword}`);
+        console.log(`admin id: ${tokenExist}`);
+        const updateAdminPassword = await AdminRepository.updateAdminByWhere({ id: tokenExist.admin_id }, { password: encryptedPassword });
+        console.log(`updated password ${updateAdminPassword}`);
+        return await PasswordResetRepository.updateUsedAt(tokenExist.id);
     }
 
 }

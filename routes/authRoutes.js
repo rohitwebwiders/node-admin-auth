@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const AuthController = require('../controllers/AuthController');
-const { loginValidation, updateProfileValidation, forgotPasswordValidation } = require('../validations/AuthValidation');
+const { loginValidation, updateProfileValidation, forgotPasswordValidation, resetPasswordValidation } = require('../validations/AuthValidation');
 const authMiddleware = require('../middlewares/AuthMiddleware');
 
 router.post(
@@ -19,5 +19,9 @@ router.post('/forgot-password',
     forgotPasswordValidation,
     AuthController.forgotPassword
 )
+router.post('/reset-password',
+    resetPasswordValidation,
+    AuthController.resetPassword
+);
 
 module.exports = router;
